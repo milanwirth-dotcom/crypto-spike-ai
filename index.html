@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Spike AI</title>
+<style>
+body{margin:0;background:#080d18;color:#fff;font-family:Arial;padding:22px}
+h1{color:#55e6a5}
+.card{background:#141e30;padding:18px;border-radius:14px;margin-top:18px}
+.status{color:#55e6a5}
+table{width:100%;text-align:left;border-collapse:collapse}
+td,th{padding:12px 5px;border-bottom:1px solid #29364b}
+button{background:#55e6a5;border:0;padding:12px;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>CRYPTO SPIKE AI</h1>
+<p>AI Crypto Market Scanner</p>
+<div class="card">
+<h3>Scanner status</h3>
+<p class="status" id="status">Verbinden...</p>
+<button onclick="scan()">Ververs marktdata</button>
+</div>
+<div class="card">
+<h3>Binance USDT Markets</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Munt</th><th>Prijs</th><th>24u %</th></tr></thead>
+<tbody id="markets"></tbody>
+</table>
+</div>
+</div>
+<script>
+async function scan(){
+const status=document.getElementById('status');
+status.textContent='Marktdata ophalen...';
+try{
+const r=await fetch('https://api.binance.com/api/v3/ticker/24hr');
+if(!r.ok)throw Error('API niet beschikbaar');
+const data=await r.json();
+const coins=data.filter(x=>x.symbol.endsWith('USDT'))
+.sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume))
+.slice(0,100);
+document.getElementById('markets').innerHTML=coins.map(x=>
+`<tr><td>${x.symbol}</td><td>${Number(x.lastPrice).toPrecision(7)}</td><td>${Number(x.priceChangePercent).toFixed(2)}%</td></tr>`
+).join('');
+status.textContent='Verbonden · '+coins.length+' munten gevonden';
+}catch(e){status.textContent='Verbinding mislukt. Probeer opnieuw.';}
+}
+scan();
+</script>
+</body>
+</html>
