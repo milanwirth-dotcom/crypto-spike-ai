@@ -14,18 +14,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract starter project
+      - name: Find and extract ZIP
         run: |
-          if [ ! -f crypto-spike-ai-starter.zip ]; then
-            echo "Starter ZIP niet gevonden"
+          echo "Bestanden in repository:"
+          find . -maxdepth 4 -type f
+
+          ZIP=$(find . -type f -iname "*.zip" \
+            -not -path "./.git/*" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "FOUT: Geen ZIP-bestand gevonden."
             exit 1
           fi
-          mkdir extracted
-          unzip -o crypto-spike-ai-starter.zip -d extracted
-          cp -R extracted/. .
+
+          echo "ZIP gevonden: $ZIP"
+          mkdir -p extracted
+          unzip -o "$ZIP" -d extracted
+
+          cp -R extracted/crypto-spike-ai/. . 2>/dev/null || cp -R extracted/. .
+
           rm -rf extracted
 
-      - name: Save project files
+      - name: Commit project files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
